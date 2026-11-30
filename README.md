@@ -122,12 +122,11 @@ Proprietary production VLM prompt templates, enterprise client configurations, a
 
 ---
 
-## 👥 Team
+## 👤 Founder
 
-* **Vignesh A** — Co-Founder (B.E., MIT Chennai | MBA, IIM Raipur) · Industrial Surveillance Domain & Enterprise Process/SLA Architecture
-* **Anirudh MR** — Co-Founder (B.E., MIT Chennai) · Digital Analytics, Data Engineering & Enterprise Modeling
+* **Vignesh A** — Founder (B.E., MIT Chennai | MBA, IIM Raipur) · Industrial Surveillance Domain & Enterprise Process/SLA Architecture
 
 ## License
 
-Copyright © 2026 Zenith OS (Vignesh A & Anirudh MR). All Rights Reserved.
+Copyright © 2026 Zenith OS (Vignesh A). All Rights Reserved.
 Provided strictly for **BUILD 2036 (Frontier 04)** hackathon evaluation. Unauthorized copying, commercial use, or redistribution is prohibited.
