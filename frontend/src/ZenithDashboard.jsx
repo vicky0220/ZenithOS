@@ -11,6 +11,7 @@ import L from 'leaflet';
 import { db, ref, onValue, set, push } from './firebase';
 import CXOInsights from './CXOInsights';
 
+
 // =========================================================
 // 1. CONFIGURATION, ISOLATED NAMESPACE & MULTI-PLANT TOPOLOGY
 // =========================================================
@@ -19,6 +20,16 @@ const SLA_TARGET_SECS = 45 * 60;         // 45-minute target dock turnaround
 const CAMERA_OFFLINE_SECS = 30;          // Heartbeat stale threshold (30s)
 const CAMERA_SLA_BREACH_SECS = 10 * 60;  // 10-minute camera downtime AMC SLA threshold
 const AMC_VENDOR_NAME = 'SecureGrid Industrial AMC (24x7)';
+
+// Set to true to serve looping local MP4 edge replays (zero VM cost);
+// flip to false whenever your live GCP Edge VM is running.
+const EDGE_REPLAY_MODE = true;
+const FALLBACK_VIDEOS = {
+  cam01: '/cam01.mp4',
+  cam02: '/cam02.mp4',
+  cam03: '/cam03.mp4',
+  cam04: '/cam04.mp4'
+};
 
 const PLANTS = [
   {
@@ -240,7 +251,7 @@ function MapController({ lat, lng, zoom }) {
 }
 
 // =========================================================
-// 2. LIVE EDGE MJPEG TILE (FULL-BLEED HERO & COMPACT THUMBNAIL)
+// 2. LIVE EDGE MJPEG TILE (WITH ZERO-COST MP4 REPLAY FALLBACK)
 // =========================================================
 function EdgeVideoTile({
   cam,
@@ -254,8 +265,16 @@ function EdgeVideoTile({
   authSession,
   utcStamp
 }) {
+  const fallbackVideoSrc = FALLBACK_VIDEOS[cam.id.toLowerCase()] || null;
+  const [useReplay, setUseReplay] = useState(Boolean(EDGE_REPLAY_MODE && fallbackVideoSrc));
   const [hasError, setHasError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+
+  useEffect(() => {
+    setUseReplay(Boolean(EDGE_REPLAY_MODE && fallbackVideoSrc));
+    setHasError(false);
+  }, [cam.id, fallbackVideoSrc]);
+
   const meta = MODE_META[cam.mode] || MODE_META.gate;
   const edgeBase = import.meta.env.VITE_EDGE_STREAM_BASE;
   const authRole = authSession?.roleId || sessionStorage.getItem('zenith_user_role');
@@ -321,12 +340,31 @@ function EdgeVideoTile({
       <div className="flex-1 min-h-0 w-full bg-black relative overflow-hidden flex items-center justify-center">
         {!hasError ? (
           <>
-            <img
-              src={streamUrl}
-              alt={`${cam.id} Edge Stream`}
-              className="absolute inset-0 w-full h-full object-contain bg-black"
-              onError={() => setHasError(true)}
-            />
+            {useReplay && fallbackVideoSrc ? (
+              <video
+                key={fallbackVideoSrc}
+                src={fallbackVideoSrc}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-contain bg-black"
+                onError={() => setHasError(true)}
+              />
+            ) : (
+              <img
+                src={streamUrl}
+                alt={`${cam.id} Edge Stream`}
+                className="absolute inset-0 w-full h-full object-contain bg-black"
+                onError={() => {
+                  if (fallbackVideoSrc) {
+                    setUseReplay(true);
+                  } else {
+                    setHasError(true);
+                  }
+                }}
+              />
+            )}
             <ForensicWatermark label={watermarkText} compact={isThumbnail} />
           </>
         ) : (
@@ -348,6 +386,7 @@ function EdgeVideoTile({
               onClick={(e) => {
                 e.stopPropagation();
                 setHasError(false);
+                setUseReplay(Boolean(EDGE_REPLAY_MODE && fallbackVideoSrc));
                 setRetryKey((k) => k + 1);
               }}
               className={`${isThumbnail ? 'mt-1.5 px-2.5 py-0.5 text-[9px]' : 'mt-2.5 px-3 py-1 text-[10px]'} rounded bg-cyan-950/70 hover:bg-cyan-800/70 border border-cyan-700/60 font-mono font-bold text-cyan-300 uppercase transition`}
@@ -1331,7 +1370,7 @@ export default function ZenithDashboard() {
 
           <button
             onClick={goHome}
-            className={`ml-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold border transition whitespace-nowrap ${
+            className={`ml-2 px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold border transition whitespace-nowrap shrink-0 ${
               !selectedPlant && !isInsightsOpen
                 ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                 : 'bg-[#061121] text-slate-300 border-cyan-900/60 hover:text-white hover:border-cyan-500/60'
@@ -1342,7 +1381,7 @@ export default function ZenithDashboard() {
 
           <button
             onClick={() => setIsInsightsOpen((prev) => !prev)}
-            className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold border transition whitespace-nowrap ${
+            className={`px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold border transition whitespace-nowrap shrink-0 ${
               isInsightsOpen
                 ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.25)]'
                 : 'bg-[#061121] text-emerald-300 border-emerald-800/70 hover:border-emerald-400'
