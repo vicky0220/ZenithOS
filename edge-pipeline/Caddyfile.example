@@ -1,0 +1,12 @@
+# Zenith OS — Layer 1 Zero-Trust Edge Reverse Proxy (Sanitized Reference)
+your-edge-domain.example.com {
+    @unauthorized {
+        not query token={$ZENITH_STREAM_TOKEN}
+    }
+    respond @unauthorized "403 Forbidden: Valid Zenith OS Stream Token Required" 403
+
+    reverse_proxy /cam01/* localhost:5001
+    reverse_proxy /cam02/* localhost:5002
+    reverse_proxy /cam03/* localhost:5003
+    reverse_proxy /cam04/* localhost:5004
+}

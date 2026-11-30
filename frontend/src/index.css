@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Inverts bright OpenStreetMap tiles into high-contrast dark tactical mode */
+.map-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(95%);
+}
+
+/* Fix popup background styling */
+.leaflet-popup-content-wrapper {
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+}
