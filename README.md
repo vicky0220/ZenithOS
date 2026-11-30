@@ -6,7 +6,7 @@
 Transforming any existing ONVIF/RTSP industrial IP camera into an autonomous, Zero-Trust smart factory and supply-chain command plane—without replacing a single camera.
 
 [![Live Prototype](https://img.shields.io/badge/LIVE_PROTOTYPE-GOOGLE_CLOUD_RUN-10b981?style=for-the-badge)](https://zenith-os-dashboard-610496103443.asia-south1.run.app)
-[![Demo Video](https://img.shields.io/badge/DEMO_VIDEO-3_MIN_WALKTHROUGH-ef4444?style=for-the-badge)](YOUR_BUILD2036_DEMO_VIDEO_URL)
+[![Demo Video](https://img.shields.io/badge/DEMO_VIDEO-3_MIN_WALKTHROUGH-ef4444?style=for-the-badge)](https://drive.google.com/file/d/1gO3pwyVuvDlRbMrBllNqYGNb_yTAf9Al/view?usp=sharing)
 [![License](https://img.shields.io/badge/LICENSE-ALL_RIGHTS_RESERVED-334155?style=for-the-badge)](#license)
 
 ---
